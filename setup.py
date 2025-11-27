@@ -7,11 +7,11 @@ with open('README.md') as f:
 reqs = [line.strip() for line in open("requirements.txt").readlines() ]
 
 setup(
-    name='EtudeFrInclusif',
+    name='pinc',
     packages=find_packages(),
     install_requires=reqs,
 
-    package_data = {'etude_fr_inclusif' : ['data/*.txt', 'code_inclure/*.py']  },
+    package_data = {'pinc' : ['data/*.txt', 'code_inclure/*.py']  },
     include_package_data = True,
 	
     long_description=long_description,

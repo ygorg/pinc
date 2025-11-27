@@ -1,11 +1,11 @@
 import pandas as pd
 from tqdm import tqdm
-from etude_fr_inclusif import (
+from pinc import (
     NaiveRBModel,
     Leia, CRFModel, AdvRBModel, DoubletCode,
     InclureModel, SuperAnnModel, Baseline
 )
-from etude_fr_inclusif.utils import get_fr_inclusif_data, train_test_splitter
+from pinc.utils import get_fr_inclusif_data, train_test_splitter
 
 
 x, y = get_fr_inclusif_data()

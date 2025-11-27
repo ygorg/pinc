@@ -3,9 +3,9 @@ import os
 script_dir = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.dirname(script_dir))
 
-from etude_fr_inclusif.super_model import SuperAnnModel
-from etude_fr_inclusif.adv_rule_based import AdvRBModel
-from etude_fr_inclusif.inclure import InclureModel
+from pinc.super_model import SuperAnnModel
+from pinc.adv_rule_based import AdvRBModel
+from pinc.inclure import InclureModel
 
 """
 An example of prediction by a model

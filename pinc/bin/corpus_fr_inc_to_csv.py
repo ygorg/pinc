@@ -6,7 +6,7 @@ from nltk.tokenize.punkt import PunktSentenceTokenizer
 
 
 """
-Produce etude_fr_inclusif/data/fr_inclusif.csv, which contains all the information from the corpus français inclusif database that are necessary for the testing of our models
+Produce pinc/data/fr_inclusif.csv, which contains all the information from the corpus français inclusif database that are necessary for the testing of our models
 """
 
 kwargs = {

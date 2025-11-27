@@ -9,7 +9,7 @@ from nltk.tokenize.punkt import PunktSentenceTokenizer
 
 
 """
-Produce etude_fr_inclusif/data/fr_inclusif.csv, which contains all the information from the corpus français inclusif database that are necessary for the testing of our models
+Produce pinc/data/fr_inclusif.csv, which contains all the information from the corpus français inclusif database that are necessary for the testing of our models
 """
 
 kwargs = {
@@ -74,7 +74,7 @@ for item in dataset['vfi']:
                                 "metadata": ({"category": [cat]} if cat is not None else {})})
     content = content + tmp
 
-with open(sur_script_dir + "/etude_fr_inclusif/data/fr_inclusif.csv", 'w') as f:
+with open(sur_script_dir + "/pinc/data/fr_inclusif.csv", 'w') as f:
     csvwriter = csv.writer(f)
     csvwriter.writerow(header)
     csvwriter.writerows(content)

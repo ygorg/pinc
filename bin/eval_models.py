@@ -5,13 +5,13 @@ script_dir = os.path.dirname(os.path.abspath(__file__))
 sur_script_dir = os.path.dirname(script_dir)
 sys.path.append(sur_script_dir)
 
-from etude_fr_inclusif._utils import get_fr_inclusif_data
-from etude_fr_inclusif.splitter import train_test_splitter
-from etude_fr_inclusif.naive_rule_based import NaiveRBModel
-from etude_fr_inclusif.crf import CRFModel
-from etude_fr_inclusif.inclure import InclureModel
-from etude_fr_inclusif.adv_rule_based import AdvRBModel
-from etude_fr_inclusif.super_model import SuperAnnModel
+from pinc._utils import get_fr_inclusif_data
+from pinc.splitter import train_test_splitter
+from pinc.naive_rule_based import NaiveRBModel
+from pinc.crf import CRFModel
+from pinc.inclure import InclureModel
+from pinc.adv_rule_based import AdvRBModel
+from pinc.super_model import SuperAnnModel
 import matplotlib.pyplot as plt
 import numpy as np
 

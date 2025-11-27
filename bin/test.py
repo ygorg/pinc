@@ -1,9 +1,9 @@
-from etude_fr_inclusif.adv_rule_based import AdvRBModel
-from etude_fr_inclusif.inclure import InclureModel
-from etude_fr_inclusif.super_model import SuperAnnModel
+from pinc.adv_rule_based import AdvRBModel
+from pinc.inclure import InclureModel
+from pinc.super_model import SuperAnnModel
 
 """
-Test code for the etude_fr_inclusif package
+Test code for the pinc package
 """
 
 model = SuperAnnModel([AdvRBModel(), InclureModel()], tol=0.8)
