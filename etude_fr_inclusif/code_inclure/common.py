@@ -25,5 +25,5 @@ def preproc(text):
     text = extra_seps.sub(sep_sub, text)
     # hack : run twice in case of things like "tou.s.tes" where "u.s" matching will prevent "s.t" matching
     text = extra_seps.sub(sep_sub, text)
-    
+
     return text

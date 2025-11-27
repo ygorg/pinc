@@ -1,24 +1,23 @@
-from ._utils import AnnPredModel, merge_sort, Ann
-from etude_fr_inclusif.code_inclure.x import domain_and_exts, different_gender, sub
-
-"""
-class of annotation INCLURE-method-based model
-extends AnnPredModel
-"""
+from .utils import AnnPredModel, merge_sort, Ann
+from .code_inclure.x import domain_and_exts, different_gender, sub
 
 
 class InclureModel(AnnPredModel):
+    """
+    class of annotation INCLURE-method-based model
+    extends AnnPredModel
+    """
 
     def __init__(self, proc=['fle', 'coo']):
         super().__init__(nlpmodel="fr_dep_news_trf")
         self.proc = proc
 
-    """
-    doc : a spacy Document
-    proc : list of french inclusive categories to detect
-    output : a list of annotations found in that document (using a method really close to the one used in INCLURE)
-    """
-    def detect_inc(self,doc, proc) -> list[Ann]:
+    def detect_inc(self, doc, proc) -> list[Ann]:
+        """
+        doc : a spacy Document
+        proc : list of french inclusive categories to detect
+        output : a list of annotations found in that document (using a method really close to the one used in INCLURE)
+        """
         if domain_and_exts.search(doc.text) is not None:
             return []
         res = []
@@ -45,7 +44,8 @@ class InclureModel(AnnPredModel):
         return merge_sort(res)
 
     def fit(self, x: list[str], y: list[list[Ann]]) -> None:
-        print("This model doesn't need any kind of training : the 'fit' function is not doing anything")
+        pass
 
     def _predict(self, x: list[str]) -> list[list[Ann]]:
-        return [ self.detect_inc(self.nlp_model(item), proc=self.proc) for item in x]
+        return [self.detect_inc(self.nlp_model(item), proc=self.proc)
+                for item in x]

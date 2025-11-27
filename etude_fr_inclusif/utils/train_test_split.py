@@ -1,4 +1,3 @@
-from etude_fr_inclusif._utils import *
 import random
 
 
@@ -38,7 +37,7 @@ def sum_category_counter(ctrA, ctrB):
     return res
 
 
-def train_test_splitter(xdata, ydata, test_size=0.2):
+def train_test_splitter(xdata, ydata, test_size=0.2, seed=42):
     category_dict = {}
     for item in ydata:
         category_dict = sum_category_counter(category_dict, category_count(item))
@@ -50,6 +49,7 @@ def train_test_splitter(xdata, ydata, test_size=0.2):
     cur = {}
 
     inds = [item for item in range(0, len(xdata))]
+    random.seed(seed)
     random.shuffle(inds)
 
     xtrain = []

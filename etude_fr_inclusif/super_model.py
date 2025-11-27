@@ -1,15 +1,15 @@
-from ._utils import AnnPredModel, Ann
-import pandas as pd
-from etude_fr_inclusif.adv_rule_based import AdvRBModel
 import re
 
-"""
+import pandas as pd
 
-extends AnnPredModel
-"""
+from . import AdvRBModel
+from .utils import AnnPredModel, Ann
 
 
 class SuperAnnModel(AnnPredModel):
+    """
+    extends AnnPredModel
+    """
 
     def __init__(self, models=None, weights=None, tol=0.5):
         super().__init__(nlpmodel="fr_core_news_sm")
@@ -48,7 +48,7 @@ class SuperAnnModel(AnnPredModel):
                     score += (1 if pred_dfs[j]["annotated"][i] else 0) * self.weights[j]
                     cat = cat + [item + f"_{j}" for item in pred_dfs[j]["categories"][i]]
                 score = score / sum(w for w in self.weights)
-                super_dict["annotated"].append( score >= 1 - self.tol)
+                super_dict["annotated"].append(score >= 1 - self.tol)
                 super_dict["labels"].append('I' if super_dict["annotated"] else 'O')
                 super_dict["categories"].append(None if not super_dict["annotated"] else list(set(cat)))
 
@@ -61,7 +61,7 @@ class SuperAnnModel(AnnPredModel):
                     beg = pred["tokens"].idx
                     cat = pred["categories"]
                 elif inproc and pred["annotated"]:
-                    if any( re.match('coo.*', item) for item in cat) and any(re.match('coo.*', item) for item in pred["categories"]):
+                    if any(re.match('coo.*', item) for item in cat) and any(re.match('coo.*', item) for item in pred["categories"]):
                         cat = cat + pred["categories"]
                     else:
                         last = super_df["tokens"][k - 1]
@@ -79,5 +79,3 @@ class SuperAnnModel(AnnPredModel):
                 res[-1].append(Ann(beg, len(text), text=text[beg:], metadata={"category": list(set(cat))}))
 
         return res
-
-

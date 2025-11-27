@@ -1,20 +1,19 @@
-from ._utils import AnnPredModel, Ann, Trie, group, merge_sort
 import os
 import re
 
-"""
-class of data structure inspired from Trie but for regular expressions
-only splits on characters which are alphabetics or numerals
-"""
+from .utils import AnnPredModel, Ann, Trie, group, merge_sort
 
 
 class SortedRegex:
-
     """
-    lv : level of the node
+    class of data structure inspired from Trie but for regular expressions
+    only splits on characters which are alphabetics or numerals
     """
 
     def __init__(self, lv=0):
+        """
+        lv : level of the node
+        """
         self.__nbitems = 0
         self.vals = []
         self.children = {}
@@ -22,12 +21,11 @@ class SortedRegex:
         # regex to identify characters which are not alphaetics or numerals
         self.punct = "[^a-zA-Z0-9çàâéèêëîïôöûüæœ]"
 
-    """
-    item : the string added to the SortedRegex
-    itemid : the id of this item
-    """
-
-    def __add(self, item: str, itemid) :
+    def __add(self, item: str, itemid):
+        """
+        item : the string added to the SortedRegex
+        itemid : the id of this item
+        """
         if len(item) <= self.lv or re.match(self.punct, item[self.lv]):
             self.vals.append({"regexp": item, "id": itemid})
         else:
@@ -36,21 +34,19 @@ class SortedRegex:
                 self.children[car] = SortedRegex(lv=self.lv + 1)
             self.children[car].__add(item, itemid)
 
-    """
-    item : the string added to the SortedRegex
-    itemid : the id of this item (default: the number of items in this SortedRegex)
-    """
-
     def add(self, item, itemid=None):
+        """
+        item : the string added to the SortedRegex
+        itemid : the id of this item (default: the number of items in this SortedRegex)
+        """
         self.__nbitems += 1
         self.__add(item, itemid if itemid is not None else self.__nbitems)
 
-    """
-    item : a string
-    output : the id of the first regular expression to match with item found in this SortedRegex, or None if no one found
-    """
-
     def match(self, item):
+        """
+        item : a string
+        output : the id of the first regular expression to match with item found in this SortedRegex, or None if no one found
+        """
         for val in self.vals:
             if re.match(val["regexp"], item):
                 return val["id"]
@@ -60,21 +56,18 @@ class SortedRegex:
             return self.children[item[self.lv]].match(item)
 
 
-"""
-class of annotation advanced rule-based model
-extends AnnPredModel
-"""
-
-
 class AdvRBModel(AnnPredModel):
-
     """
-    proc : the list of processes to detect in documents among the following :
-    'fle' for inflections, 'neu' for neutral-gender, 'fem' for feminisation,
-    'epi' for epicene words
+    class of annotation advanced rule-based model
+    extends AnnPredModel
     """
 
     def __init__(self, proc=['fle', 'neu', 'fem', 'epi', 'coo']):
+        """
+        proc : the list of processes to detect in documents among the following :
+        'fle' for inflections, 'neu' for neutral-gender, 'fem' for feminisation,
+        'epi' for epicene words
+        """
         super().__init__()
         self.proc = proc
 
@@ -105,38 +98,35 @@ class AdvRBModel(AnnPredModel):
         lines = rules.readlines()
         self.dictrules = Trie([line[:-1] for line in lines])
         rules.close()
-    """
-    wd : a word
-    output : a boolean indicating whether wd is an inflexion
-    """
 
     def detect_flex(self, wd: str):
+        """
+        wd : a word
+        output : a boolean indicating whether wd is an inflexion
+        """
         return self.uniflexrulesregex.match(wd.lower())
 
-    """
-    wd : a word
-    output : a boolean indicating whether wd is epicene
-    """
-
     def detect_epi(self, wd: str):
+        """
+        wd : a word
+        output : a boolean indicating whether wd is epicene
+        """
         return -1 if self.epirulesregex.exists(wd.lower()) else None
 
-    """
-    wd : a word
-    output : a boolean indicating whether wd is a neutral-gender word
-    """
-
     def detect_neut(self, wd: str):
+        """
+        wd : a word
+        output : a boolean indicating whether wd is a neutral-gender word
+        """
         if self.neutrulesregex.exists(wd):
             return -1
         return None
 
-    """
-    wd : a word
-    output : the list of the possible masculine inflections for this word
-    """
-
     def masc_inf(self, wd: str):
+        """
+        wd : a word
+        output : the list of the possible masculine inflections for this word
+        """
         if re.match(r'.*ettes?$', wd):
             return [re.sub(r'ettes?$', 'et', wd), re.sub(r'ettes?$', 'e', wd), re.sub(r'ettes?$', '', wd)]
         if re.match(r'.*esses?$', wd):
@@ -153,12 +143,11 @@ class AdvRBModel(AnnPredModel):
             return [re.sub(r'es?$', '', wd)]
         return None
 
-    """
-    wd : a word
-    output : a boolean indicating whether wd is a feminisation
-    """
-
     def detect_fem(self, wd: str):
+        """
+        wd : a word
+        output : a boolean indicating whether wd is a feminisation
+        """
         exc = ["France", "france"]
         masc = self.masc_inf(wd)
         if len(wd) < 6 or masc is None or wd in exc:
@@ -169,12 +158,11 @@ class AdvRBModel(AnnPredModel):
             else:
                 return None
 
-    """
-    tokens : a list of Tokens (from a spacy model)
-    output : a boolean indicating whether tks contains a coordination process
-    """
-
     def detect_coord(self, tks, start, end):
+        """
+        tokens : a list of Tokens (from a spacy model)
+        output : a boolean indicating whether tks contains a coordination process
+        """
         for i in range(start, end):
             for j in range(i + 1, end):
                 itk = tks[i]
@@ -185,22 +173,29 @@ class AdvRBModel(AnnPredModel):
                     if tA is not None:
                         k = min(max(0, i - (j - i - 1 - 1)), i)
                         ktk = tks[k]
-                        return Ann(ktk.idx, jtk.idx + len(jtk.text), text=tks[ktk.idx: jtk.idx + len(jtk.text)], metadata={"category": ["coo"]} )
+                        return Ann(
+                            ktk.idx, jtk.idx + len(jtk.text),
+                            text=tks[ktk.idx: jtk.idx + len(jtk.text)],
+                            metadata={"category": ["coo"]}
+                        )
                     tB = self.unicoordrulesregex.match(jtk.text + itk.text)
                     if tB is not None:
                         k = min(max(0, i - (j - i - 1 - 1)), i)
                         ktk = tks[k]
-                        return Ann(ktk.idx, jtk.idx + len(jtk.text), text=tks[ktk.idx: jtk.idx + len(jtk.text)], metadata={"category" : ["coo"]} )
+                        return Ann(
+                            ktk.idx, jtk.idx + len(jtk.text),
+                            text=tks[ktk.idx: jtk.idx + len(jtk.text)],
+                            metadata={"category": ["coo"]}
+                        )
         return None
 
-    """
-    doc : a spacy Document
-    coord_range : the number of consecutive words to check in doc when detecting coordinations
-    proc : the list of processes to detect in documents among the following : 'fle' for inflections, 'neu' for neutral-gender, 'fem' for feminisation, 'epi' for epicene words
-    output : a list of Ann (annotations in the document)
-    """
-
     def detect_inc(self, doc, coord_range=4, proc=['fle', 'neu', 'fem', 'epi', 'coo']):
+        """
+        doc : a spacy Document
+        coord_range : the number of consecutive words to check in doc when detecting coordinations
+        proc : the list of processes to detect in documents among the following : 'fle' for inflections, 'neu' for neutral-gender, 'fem' for feminisation, 'epi' for epicene words
+        output : a list of Ann (annotations in the document)
+        """
         res = []
         if 'coo' in proc:
             ind_grps = group(list(range(0, len(doc))), coord_range)
@@ -228,7 +223,8 @@ class AdvRBModel(AnnPredModel):
         return merge_sort(res)
 
     def fit(self, x: list[str], y: list[list[Ann]]) -> None:
-        print("This model doesn't need any kind of training : the 'fit' function is not doing anything")
+        pass
 
     def _predict(self, x: list[str]) -> list[list[Ann]]:
-        return [self.detect_inc(self.nlp_model(item), proc=self.proc) for item in x ]
+        return [self.detect_inc(self.nlp_model(item), proc=self.proc)
+                for item in x]

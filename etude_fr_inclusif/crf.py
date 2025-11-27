@@ -1,17 +1,17 @@
-from ._utils import AnnPredModel, Trie, Ann
 import os
+
 import pandas as pd
-from unidecode import unidecode
 import sklearn_crfsuite
+from unidecode import unidecode
 
-
-"""
-class of annotation crf-based model
-extends AnnPredModel
-"""
+from .utils import AnnPredModel, Trie, Ann
 
 
 class CRFModel(AnnPredModel):
+    """
+    class of annotation crf-based model
+    extends AnnPredModel
+    """
 
     def __init__(self, labelmethod='IO'):
         super().__init__(labelmethod=labelmethod)
@@ -20,12 +20,11 @@ class CRFModel(AnnPredModel):
         with open(os.path.dirname(os.path.abspath(__file__)) + '/data/dictrules.txt') as f:
             self.fr_dict = Trie(f.read().split('\n'))
 
-    """
-    wd : a string
-    output : the number of characters in wd which are neither lower cas characters nor numerals
-    """
-
     def nb_non_alpha(self, wd):
+        """
+        wd : a string
+        output : the number of characters in wd which are neither lower cas characters nor numerals
+        """
         cpt = 0
         for car in wd:
             asc = ord(car)
@@ -33,12 +32,11 @@ class CRFModel(AnnPredModel):
                 cpt += 1
         return cpt
 
-    """
-    wd : a string
-    output : the number of characters in wd which are numerals
-    """
-
     def nb_num(self, wd):
+        """
+        wd : a string
+        output : the number of characters in wd which are numerals
+        """
         cpt = 0
         for car in wd:
             asc = ord(car)
@@ -46,27 +44,25 @@ class CRFModel(AnnPredModel):
                 cpt += 1
         return cpt
 
-    """
-    tk : a spacy Token
-    output : a vector corresponding to tk
-    """
-
     def tk_to_vect(self, tk):
+        """
+        tk : a spacy Token
+        output : a vector corresponding to tk
+        """
         raw = unidecode(tk.text)
-        return [self.nb_non_alpha(raw),#number of characters which are neither lower case characters nor numerals
-                1 if not self.fr_dict.exists(raw.lower()) else 0,#1/0 whether the word is present in a french dictionnary
-                self.nb_num(tk.text), #number of numerals
-                sum(1 for c in tk.text if c.isupper()),# number of upper case characters
-                len(tk.text),# length of the word
-                1 if (tk.pos_ in ['VERB', 'NOUN', 'ADJ']) else 0,# 1/0 whether the word POS tag is among ['VERB', 'ADJ', 'NOUN'], or not
-                abs(len(tk.text) - len(tk.lemma_))]# gap between the length of the text and the length of its stem
-
-    """
-    lv : a list of vector (in the form discribed in tk_to_vect)
-    output : a list of dict, translated from lv, in such a way that the crf can process it
-    """
+        return [self.nb_non_alpha(raw),  # number of characters which are neither lower case characters nor numerals
+                1 if not self.fr_dict.exists(raw.lower()) else 0,  # /0 whether the word is present in a french dictionnary
+                self.nb_num(tk.text),  # number of numerals
+                sum(1 for c in tk.text if c.isupper()),  # number of upper case characters
+                len(tk.text),  # length of the word
+                1 if (tk.pos_ in ['VERB', 'NOUN', 'ADJ']) else 0,  # 1/0 whether the word POS tag is among ['VERB', 'ADJ', 'NOUN'], or not
+                abs(len(tk.text) - len(tk.lemma_))]  # gap between the length of the text and the length of its stem
 
     def vects_to_features(self, lv):
+        """
+        lv : a list of vector (in the form discribed in tk_to_vect)
+        output : a list of dict, translated from lv, in such a way that the crf can process it
+        """
         res = []
         for i in range(0, len(lv)):
             v = lv[i][:7]
@@ -77,27 +73,25 @@ class CRFModel(AnnPredModel):
                     nv["val" + ("+" if j >= 0 else "") + str(j)] = str(lv[k])
                 else:
                     nv["val" + ("+" if j >= 0 else "") + str(j)] = ""
-            #nv["-1to0"] = str(lv[i-1])  + str(lv[i]) if i > 0 else ""
-            #nv["0to1"] = str(lv[i]) + str(lv[i+1]) if i < len(lv) - 1 else ""
-            #nv["-1to1"] = str(lv[i-1]) + str(lv[i]) if 0 < i < len(lv) - 1 else ""
+            # nv["-1to0"] = str(lv[i-1])  + str(lv[i]) if i > 0 else ""
+            # nv["0to1"] = str(lv[i]) + str(lv[i+1]) if i < len(lv) - 1 else ""
+            # nv["-1to1"] = str(lv[i-1]) + str(lv[i]) if 0 < i < len(lv) - 1 else ""
             res.append(nv)
         return res
 
-    """
-    tks : an iterable of Token
-    output : a list of dict, translated from tks, in such a way that the crf can process it
-    """
-
     def tks_to_features(self, tks):
+        """
+        tks : an iterable of Token
+        output : a list of dict, translated from tks, in such a way that the crf can process it
+        """
         return self.vects_to_features([self.tk_to_vect(tk) for tk in tks])
 
-    """
-    text : a document
-    anns : a list of annotations in this document
-    output : reshape the data (text) in form of a DataFrame with the following columns : [texts, tokens, annotated, labels] . Each row corresponds to a document (so there is only one row)
-    """
-
     def _sub_crf_shaping(self, text: str, anns: list[Ann]) -> pd.DataFrame:
+        """
+        text : a document
+        anns : a list of annotations in this document
+        output : reshape the data (text) in form of a DataFrame with the following columns : [texts, tokens, annotated, labels] . Each row corresponds to a document (so there is only one row)
+        """
         doc = self.nlp_model(text)
         dfdict = {"texts": [[]], "tokens": [[]], "feats": [], "annotated": [[]], "labels": [[]]}
         for tk in doc:
@@ -117,13 +111,12 @@ class CRFModel(AnnPredModel):
         dfdict["feats"].append(self.tks_to_features(dfdict["tokens"][0]))
         return pd.DataFrame(dfdict)
 
-    """
-    texts : a list of document
-    lanns : a list of list of annotations (annotations from the i-th sublist are coming from the i-th element from texts)
-    output : reshape the data (texts) in form of a DataFrame with the following columns : [texts, tokens, annotated, labels] . Each row corresponds to a document
-    """
-
     def _crf_shaping(self, texts: list[str], lanns: list[list[Ann]]) -> pd.DataFrame:
+        """
+        texts : a list of document
+        lanns : a list of list of annotations (annotations from the i-th sublist are coming from the i-th element from texts)
+        output : reshape the data (texts) in form of a DataFrame with the following columns : [texts, tokens, annotated, labels] . Each row corresponds to a document
+        """
         df = pd.DataFrame({"texts": [], "tokens": [], "feats": [], "annotateds": [], "labels": []})
         for i in range(0, len(texts)):
             df = pd.concat([df, self._sub_crf_shaping(texts[i], lanns[i])], ignore_index=True)
