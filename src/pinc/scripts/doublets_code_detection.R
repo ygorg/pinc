@@ -1,3 +1,8 @@
+# Adapted from doublets_code.R at https://osf.io/ejqg9/overview?view_only=f9fd291bedcd425fb939338660da6165
+# We need the following packages :
+# install.packages("quanteda")
+# install.packages("stringr")
+# install.packages("dplyr")
 ####################  Usages informels du français inclusif : étude des doublets abrégés et complets sur Twitter, Reddit et YouTube ####################  
 
 ###### Expressions régulières et listes utilisées pour identifier les doublets ######
@@ -28,20 +33,6 @@ body <- fromJSON(lines)
 
 # load("toks.Rdata") # objet quanteda à créer, non fourni
 # load("x.Rdata") # le corpus sous forme de dataframe, non fourni
-a<-"body <- c(
-    'les étudiant.e.s du passé·e sont prêt-e.',
-    'Les professeurEs et chercheurEs québécoisEs.',
-    'les institeur·trices et les chanteur.se.s.',
-    'les étudiant(e)s du passé(e) sont prêt(e).',
-    'les étudiant ( e ) s du passé ( e ) sont prêt ( e ).',
-    'Un/e étudiant et un-e professeur.',
-    'les institeur/e/s et les chanteur/es.',
-    'les institeur / e / s et les chanteur / es.',
-    'les français et les françaises, les étudiants ou étudiantes.',
-    'certain et certaine professeurs ainsi que un ou une étudiant.',
-    'les françaises et les français, les étudiantes ou étudiants.',
-    'certaine et certain professeur ainsi que une ou un étudiant.'
-)"
 
 empty_df <- function() {
     # typical kwic column names

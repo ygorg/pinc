@@ -1,3 +1,4 @@
+// Adapted from leai.js at github.com/ANN-MB/LEIA/src/leia.js
 const dico = [
 ["br[èe]f","è?ve","bref$4 brève$4","brève$4","bref$4"],
 ["s[èe]c","è?c?he","sec$4 sèche$4","sèche$4","sec$4"],
