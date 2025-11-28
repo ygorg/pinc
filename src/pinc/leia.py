@@ -10,7 +10,7 @@ class Leia(AnnPredModel):
     class of annotation advanced rule-based model
     extends AnnPredModel
     """
-    command = ["node", os.path.join(os.path.dirname(__file__), "leia_detection.js")]
+    command = ["node", os.path.join(os.path.dirname(__file__), 'scripts', "leia_detection.js")]
 
     def __init__(self):
         super().__init__()

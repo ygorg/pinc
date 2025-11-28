@@ -1,4 +1,4 @@
-from etude_fr_inclusif.utils import AnnPredModel, Ann
+from .utils import AnnPredModel, Ann
 
 
 class Baseline(AnnPredModel):

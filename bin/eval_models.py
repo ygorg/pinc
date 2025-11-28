@@ -1,81 +1,53 @@
-import sys
-import os
-
-script_dir = os.path.dirname(os.path.abspath(__file__))
-sur_script_dir = os.path.dirname(script_dir)
-sys.path.append(sur_script_dir)
-
-from pinc._utils import get_fr_inclusif_data
-from pinc.splitter import train_test_splitter
-from pinc.naive_rule_based import NaiveRBModel
-from pinc.crf import CRFModel
-from pinc.inclure import InclureModel
-from pinc.adv_rule_based import AdvRBModel
-from pinc.super_model import SuperAnnModel
-import matplotlib.pyplot as plt
-import numpy as np
-
-"""
-Run every detection model on the corpus français inclusif database and
-compute their results and performances into the res directory
-"""
-
-if not os.path.exists(script_dir + '/res'):
-    os.makedirs(script_dir + '/res')
+import pandas as pd
+from tqdm import tqdm
+from pinc import (
+    NaiveRBModel,
+    Leia, CRFModel, AdvRBModel, DoubletCode,
+    InclureModel, SuperAnnModel, Baseline
+)
+from pinc.utils import get_fr_inclusif_data, train_test_splitter
 
 
 x, y = get_fr_inclusif_data()
 train_x, test_x, train_y, test_y = train_test_splitter(x, y, test_size=0.2)
-models_list = []
-weights_list = []
+
+# TODO: preprocess PauLLerner/oscar_inclure to evaluate detection
+# from datasets import load_dataset
+# ds = load_dataset('PaulLerner/oscar_inclure')
+# df['train'].select(range(2000))
+# df['test'].select(range(500))
 
 
-modelARB = AdvRBModel(proc=['fle', 'coo', 'neu', 'fem'])
-models_list.append(modelARB)
+models = [
+    NaiveRBModel,
+    Leia, CRFModel, AdvRBModel, DoubletCode,
+    InclureModel, Baseline
+]
 
-preds = modelARB.predict(test_x)
+metrics = {}
+metrics_fine = {}
 
-with open(script_dir + '/res/perf.txt', 'w') as f:
-    f.write(f"Métriques pour rule-based adv :\n{modelARB.metric(test_x, test_y, preds)}\n")
-weights_list.append(modelARB.metric(test_x, test_y, preds)["precision"])
+# tqdm = lambda x: x
+for mc in tqdm(models):
+    m = mc()
+    m.fit(train_x, train_y)
+    preds = m.predict(test_x)
+    metrics[mc.__name__] = m.metric(test_x, test_y, preds)
+    metrics_fine[mc.__name__] = m.metric(test_x, test_y, preds, fine=True)
 
-modelARB.annotation_layout(test_x, preds, iddoc=range(0, len(test_x))).to_csv(script_dir + "/res/arb_preds.csv")
-modelARB.annotation_layout(test_x, test_y, iddoc=range(0, len(test_x))).to_csv(script_dir + "/res/obs.csv")
+tmp = metrics
+for subset in tmp[list(tmp.keys())[0]]:
+    if subset == "accuracy":
+        continue
+    print(subset)
+    df = pd.DataFrame([{'name': k, **v[subset]} for k, v in tmp.items() if subset in v])
+    print(df)
+    print()
 
-
-modelNRB = NaiveRBModel()
-models_list.append(modelNRB)
-
-preds = modelNRB.predict(test_x)
-
-with open(script_dir + '/res/perf.txt', 'a') as f:
-    f.write(f"Métriques pour rule-based naïf :\n{modelNRB.metric(test_x, test_y, preds)}\n")
-
-weights_list.append(modelNRB.metric(test_x, test_y, preds)["precision"])
-
-modelNRB.annotation_layout(test_x, preds, iddoc=range(0,len(test_x))).to_csv(script_dir + "/res/nrb_preds.csv")
-
-modelCRF = CRFModel()
-
-modelCRF.fit(train_x, train_y)
-
-preds = modelCRF.predict(test_x)
-
-with open(script_dir + '/res/perf.txt', 'a') as f:
-    f.write(f"Métriques pour CRF :\n{modelCRF.metric(test_x, test_y, preds)}\n")
-
-modelCRF.annotation_layout(test_x, preds, iddoc=range(0, len(test_x))).to_csv(f"{script_dir}/res/crf_preds.csv")
-
-modelINC = InclureModel()
-models_list.append(modelINC)
-
-preds = modelINC.predict(test_x)
-
-with open(script_dir + '/res/perf.txt', 'a') as f:
-    f.write(f"Métriques pour Inclure :\n{modelINC.metric(test_x, test_y, preds)}\n")
-weights_list.append(modelINC.metric(test_x, test_y, preds)["precision"])
-
-modelINC.annotation_layout(test_x, preds, iddoc=range(0, len(test_x))).to_csv(f"{script_dir}/res/inclure_preds.csv")
+"""Evaluation aggregation de modèles"""
+"""
+import numpy as np
+import matplotlib.pyplot as plt
 
 
 gran = 0.05
@@ -100,10 +72,17 @@ ax.set_ylabel("score")
 best_ind = np.argmax([.0 if item is None else item for item in y_axes["f1-score"]])
 best_x = x_axis[best_ind]
 
-ax.text(best_x, 0.95,
-    'Meilleur f1-score : \n tol=' + str(round(best_x,2)) + '\n precision=' + str(round(y_axes['precision'][best_ind], 4)) + '\n recall=' + str(round(y_axes['recall'][best_ind],4) ) + '\n f1-score=' + str(round(y_axes['f1-score'][best_ind], 4) ),
-    bbox = {'facecolor': 'white', 'alpha': 0.4, 'pad': 10})
+ax.text(
+    best_x, 0.95,
+    '\n'.join([
+        f'Meilleur f1-score :', f'tol={best_x:.2f}',
+        f'precision={y_axes["precision"][best_ind]:.4f}',
+        f'recall={y_axes["recall"][best_ind]:.4f}',
+        f'f1-score={y_axes["f1-score"][best_ind]:.4f}'
+    ]),
+    bbox={'facecolor': 'white', 'alpha': 0.4, 'pad': 10})
 
 ax.legend(labels=y_axes.keys())
 
 plt.savefig(script_dir + '/res/super_model_perf.png')
+"""

@@ -1,8 +1,3 @@
-import sys
-import os
-script_dir = os.path.dirname(os.path.abspath(__file__))
-sys.path.append(os.path.dirname(script_dir))
-
 from pinc.super_model import SuperAnnModel
 from pinc.adv_rule_based import AdvRBModel
 from pinc.inclure import InclureModel

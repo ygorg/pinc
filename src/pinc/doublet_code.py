@@ -13,7 +13,7 @@ class DoubletCode(AnnPredModel):
     class of annotation advanced rule-based model
     extends AnnPredModel
     """
-    command = ["Rscript", os.path.join(os.path.dirname(__file__), "doublets_code_detection.R")]
+    command = ["Rscript", os.path.join(os.path.dirname(__file__), 'scripts', "doublets_code_detection.R")]
 
     def __init__(self):
         super().__init__()
